@@ -119,7 +119,7 @@ BarWidget {
   // Every write goes through the CLI: it serializes with flock and swaps the
   // file atomically, so the companion and this popup cannot clobber each other.
   function shellQuote(value) {
-    return "'" + String(value).replace(/'/g, "'\\''") + "'"
+    return "'" + String(value).split("'").join("'\\''") + "'"
   }
 
   function write(key, value) {
@@ -971,9 +971,9 @@ BarWidget {
                 spacing: Style.space(6)
 
                 Rectangle {
-                  width: Style.space(7)
-                  height: width
-                  radius: width / 2
+                  Layout.preferredWidth: Style.space(7)
+                  Layout.preferredHeight: Style.space(7)
+                  radius: Style.space(7) / 2
                   Layout.alignment: Qt.AlignVCenter
                   color: root.agentApproval ? root.accent
                     : ((!root.agentBusy && root.agentError !== "") ? Commons.Color.urgent

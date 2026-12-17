@@ -54,6 +54,15 @@ stays consistent with changes made by dragging or clicking the HUD. Mouse wheel
 scrolls the panel even over a slider; **Reset Defaults** restores every HUD
 setting to its default.
 
+## Removal
+
+```bash
+omarchy plugin remove bjorn.oma-hud-control
+```
+
+If you no longer need the companion, remove Oma_HUD as described in its
+[README](https://github.com/bjorksander-netizen/Oma_HUD#removal).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
