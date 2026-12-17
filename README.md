@@ -11,7 +11,7 @@ clean sections (header with **Reset Defaults** and close button):
 - Appearance: layer (`top` / `normal` / `bottom`), size, opacity, glow
   intensity, follow theme and reduce motion
 - Behavior: all workspaces, center on empty workspace, auto assemble, agent
-  effects
+  effects, opt-in external internet check and weather lookup
 - Stats & sound: system stats, system stat text & icons (rings stay active
   when hidden), sound effects and sound volume
 - Companion & status: show companion, reset position, plus live agent status

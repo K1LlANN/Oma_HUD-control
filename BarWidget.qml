@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
@@ -39,6 +38,8 @@ BarWidget {
   property string profile: "normal"
   property int glowPercent: 100
   property bool reduceMotion: false
+  property bool onlineCheck: false
+  property bool weatherLookup: false
 
   // Agent state (~/.local/state/omarchy/oma-hud/agent.json); missing = idle.
   property bool agentBusy: false
@@ -58,10 +59,10 @@ BarWidget {
   implicitHeight: button.implicitHeight
 
   readonly property color ink: root.bar ? root.bar.foreground : Commons.Color.popups.text
-  readonly property string fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+  readonly property string fontFamily: root.bar ? root.bar.fontFamily : Commons.Style.font.family
   readonly property color accent: Commons.Color.accent
 
-  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   function open() { root.popupOpen = true }
   function close() { root.popupOpen = false }
@@ -89,6 +90,8 @@ BarWidget {
     root.soundEnabled = typeof data.soundEnabled === "boolean" ? data.soundEnabled : true
     root.profile = (data.profile === "compact" || data.profile === "showoff" || data.profile === "custom") ? data.profile : "normal"
     root.reduceMotion = typeof data.reduceMotion === "boolean" ? data.reduceMotion : false
+    root.onlineCheck = typeof data.onlineCheck === "boolean" ? data.onlineCheck : false
+    root.weatherLookup = typeof data.weatherLookup === "boolean" ? data.weatherLookup : false
     var nextGlow = Number(data.glowIntensity)
     if (!root.adjusting) {
       root.glowPercent = isFinite(nextGlow)
@@ -192,6 +195,8 @@ BarWidget {
     else if (key === "themeAware") root.themeAware = value
     else if (key === "soundEnabled") root.soundEnabled = value
     else if (key === "reduceMotion") root.reduceMotion = value
+    else if (key === "onlineCheck") root.onlineCheck = value
+    else if (key === "weatherLookup") root.weatherLookup = value
     else return
     root.write(key, value)
   }
@@ -298,7 +303,7 @@ BarWidget {
     textFormat: Text.PlainText
     color: root.ink
     font.family: root.fontFamily
-    font.pixelSize: Style.font.body
+    font.pixelSize: Commons.Style.font.body
   }
 
   component HintText: Text {
@@ -306,7 +311,7 @@ BarWidget {
     color: root.ink
     opacity: 0.55
     font.family: root.fontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Commons.Style.font.caption
     wrapMode: Text.WordWrap
   }
 
@@ -315,9 +320,9 @@ BarWidget {
     color: root.ink
     opacity: 0.7
     font.family: root.fontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Commons.Style.font.caption
     font.bold: true
-    topPadding: Math.ceil(Style.font.caption * 0.15)
+    topPadding: Math.ceil(Commons.Style.font.caption * 0.15)
   }
 
   // Local slider: same look as PanelSlider, but wheel scrolls the panel body
@@ -338,10 +343,10 @@ BarWidget {
 
     readonly property real range: Math.max(0.0001, maximum - minimum)
     readonly property real progress: Math.max(0, Math.min(1, (liveValue - minimum) / range))
-    readonly property real trackHeight: Math.max(4, Math.round(Style.spacing.controlHeight * 0.11))
-    readonly property real knobSize: Math.max(14, Math.round(Style.spacing.controlHeight * 0.38))
-    implicitWidth: Style.space(200)
-    implicitHeight: Math.max(Style.space(22), knobSize + Style.spacing.md)
+    readonly property real trackHeight: Math.max(4, Math.round(Commons.Style.spacing.controlHeight * 0.11))
+    readonly property real knobSize: Math.max(14, Math.round(Commons.Style.spacing.controlHeight * 0.38))
+    implicitWidth: Commons.Style.space(200)
+    implicitHeight: Math.max(Commons.Style.space(22), knobSize + Commons.Style.spacing.md)
 
     Rectangle {
       id: sliderTrack
@@ -352,7 +357,7 @@ BarWidget {
       anchors.rightMargin: slider.knobSize / 2
       height: slider.trackHeight
       radius: height / 2
-      color: Util.alpha(root.ink, 0.16)
+      color: Commons.Util.alpha(root.ink, 0.16)
     }
 
     Rectangle {
@@ -365,7 +370,7 @@ BarWidget {
       width: sliderTrack.width * slider.progress
       Behavior on width {
         enabled: !slider.dragging
-        NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Commons.Style.duration(140); easing.type: Easing.OutCubic }
       }
     }
 
@@ -380,10 +385,10 @@ BarWidget {
       scale: (sliderMouse.containsMouse || slider.dragging) ? 1.15 : 1.0
       Behavior on x {
         enabled: !slider.dragging
-        NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Commons.Style.duration(140); easing.type: Easing.OutCubic }
       }
       Behavior on scale {
-        NumberAnimation { duration: Style.duration(110); easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Commons.Style.duration(110); easing.type: Easing.OutCubic }
       }
     }
 
@@ -452,12 +457,12 @@ BarWidget {
     signal released(real nextValue)
 
     Layout.fillWidth: true
-    spacing: Style.space(2)
+    spacing: Commons.Style.space(2)
     opacity: sliderRow.dimmed ? 0.45 : 1
 
     RowLayout {
       Layout.fillWidth: true
-      spacing: Style.space(6)
+      spacing: Commons.Style.space(6)
 
       SettingsText {
         text: sliderRow.label
@@ -467,8 +472,8 @@ BarWidget {
 
       SettingsText {
         text: sliderRow.valueText
-        color: Util.alpha(root.ink, 0.72)
-        font.pixelSize: Style.font.caption
+        color: Commons.Util.alpha(root.ink, 0.72)
+        font.pixelSize: Commons.Style.font.caption
       }
     }
 
@@ -499,11 +504,11 @@ BarWidget {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      spacing: Style.space(10)
+      spacing: Commons.Style.space(10)
 
       ColumnLayout {
         Layout.fillWidth: true
-        spacing: Style.space(1)
+        spacing: Commons.Style.space(1)
 
         SettingsText {
           text: toggleRow.label
@@ -545,7 +550,7 @@ BarWidget {
   QtObject {
     id: fallbackBar
     readonly property string position: "top"
-    readonly property int barSize: Style.bar.sizeHorizontal
+    readonly property int barSize: Commons.Style.bar.sizeHorizontal
     readonly property bool vertical: false
     function barSizeFor(name) { return barSize }
     function requestPopout(owner) {}
@@ -561,8 +566,8 @@ BarWidget {
     owner: root
     open: root.popupOpen
     focusTarget: keyCatcher
-    contentWidth: popup.fittedContentWidth(Style.space(440))
-    contentHeight: popup.fittedContentHeight(panelRoot.implicitHeight, Style.space(860))
+    contentWidth: popup.fittedContentWidth(Commons.Style.space(440))
+    contentHeight: popup.fittedContentHeight(panelRoot.implicitHeight, Commons.Style.space(860))
 
     PanelKeyCatcher {
       id: keyCatcher
@@ -585,18 +590,18 @@ BarWidget {
         Column {
           id: panelCol
           width: parent.width
-          spacing: Style.space(10)
+          spacing: Commons.Style.space(10)
 
           // Header ------------------------------------------------------------
           Item {
             id: header
             width: parent.width
-            height: Style.space(44)
+            height: Commons.Style.space(44)
 
             Column {
               anchors.left: parent.left
               anchors.right: headerActions.left
-              anchors.rightMargin: Style.space(8)
+              anchors.rightMargin: Commons.Style.space(8)
               anchors.verticalCenter: parent.verticalCenter
               spacing: 1
 
@@ -606,7 +611,7 @@ BarWidget {
                 text: strings.t("panel.title")
                 color: root.ink
                 font.family: root.fontFamily
-                font.pixelSize: Style.font.subtitle
+                font.pixelSize: Commons.Style.font.subtitle
                 font.bold: true
                 elide: Text.ElideRight
               }
@@ -618,7 +623,7 @@ BarWidget {
                 color: root.ink
                 opacity: 0.6
                 font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
+                font.pixelSize: Commons.Style.font.caption
                 elide: Text.ElideRight
               }
             }
@@ -627,12 +632,12 @@ BarWidget {
               id: headerActions
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
-              spacing: Style.space(6)
+              spacing: Commons.Style.space(6)
 
               Button {
                 text: strings.t("panel.resetDefaults")
                 tooltipText: strings.t("panel.resetDefaultsTooltip")
-                fontSize: Style.font.bodySmall
+                fontSize: Commons.Style.font.bodySmall
                 bordered: true
                 foreground: root.ink
                 accent: root.accent
@@ -643,8 +648,8 @@ BarWidget {
               Button {
                 text: "\u00d7"
                 tooltipText: strings.t("panel.close")
-                fontSize: Style.font.body
-                horizontalPadding: Style.space(9)
+                fontSize: Commons.Style.font.body
+                horizontalPadding: Commons.Style.space(9)
                 bordered: true
                 foreground: root.ink
                 accent: root.accent
@@ -663,7 +668,7 @@ BarWidget {
           Flickable {
             id: bodyFlick
             width: parent.width
-            height: Math.min(bodyCol.implicitHeight, Style.space(560))
+            height: Math.min(bodyCol.implicitHeight, Commons.Style.space(560))
             contentWidth: width
             contentHeight: bodyCol.implicitHeight
             clip: true
@@ -674,7 +679,7 @@ BarWidget {
             ColumnLayout {
               id: bodyCol
               width: bodyFlick.width
-              spacing: Style.space(10)
+              spacing: Commons.Style.space(10)
 
               // HUD name & presets -------------------------------------------
 
@@ -685,7 +690,7 @@ BarWidget {
 
               ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.space(4)
+                spacing: Commons.Style.space(4)
 
                 SettingsText {
                   text: strings.t("panel.hudName")
@@ -695,7 +700,7 @@ BarWidget {
 
                 RowLayout {
                   Layout.fillWidth: true
-                  spacing: Style.space(6)
+                  spacing: Commons.Style.space(6)
 
                   TextField {
                     id: hudNameField
@@ -707,7 +712,7 @@ BarWidget {
                     foreground: root.ink
                     accent: root.accent
                     font.family: root.fontFamily
-                    font.pixelSize: Style.font.body
+                    font.pixelSize: Commons.Style.font.body
                     onEditingFinished: root.commitHudName(text)
                     Keys.onPressed: function(event) {
                       if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -726,7 +731,7 @@ BarWidget {
                   Button {
                     id: resetHudNameButton
                     text: strings.t("hudName.reset")
-                    fontSize: Style.font.bodySmall
+                    fontSize: Commons.Style.font.bodySmall
                     bordered: true
                     foreground: root.ink
                     accent: root.accent
@@ -743,7 +748,7 @@ BarWidget {
 
               ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.space(4)
+                spacing: Commons.Style.space(4)
 
                 SettingsText {
                   text: strings.t("panel.preset")
@@ -756,7 +761,7 @@ BarWidget {
                   foreground: root.ink
                   accent: root.accent
                   fontFamily: root.fontFamily
-                  fontSize: Style.font.bodySmall
+                  fontSize: Commons.Style.font.bodySmall
                   options: [
                     { value: "compact", label: strings.t("preset.compact") },
                     { value: "normal", label: strings.t("preset.normal") },
@@ -785,7 +790,7 @@ BarWidget {
 
               ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Style.space(4)
+                spacing: Commons.Style.space(4)
 
                 SettingsText {
                   text: strings.t("panel.layer")
@@ -798,7 +803,7 @@ BarWidget {
                   foreground: root.ink
                   accent: root.accent
                   fontFamily: root.fontFamily
-                  fontSize: Style.font.bodySmall
+                  fontSize: Commons.Style.font.bodySmall
                   options: [
                     { value: "top", label: strings.t("layer.top") },
                     { value: "normal", label: strings.t("layer.normal") },
@@ -894,6 +899,20 @@ BarWidget {
                 onToggled: root.setBool("agentEffects", !root.agentEffects)
               }
 
+              ToggleRow {
+                label: strings.t("toggle.onlineCheck")
+                hint: strings.t("onlineCheck.hint")
+                checked: root.onlineCheck
+                onToggled: root.setBool("onlineCheck", !root.onlineCheck)
+              }
+
+              ToggleRow {
+                label: strings.t("toggle.weatherLookup")
+                hint: strings.t("weatherLookup.hint")
+                checked: root.weatherLookup
+                onToggled: root.setBool("weatherLookup", !root.weatherLookup)
+              }
+
               PanelSeparator {
                 Layout.fillWidth: true
                 foreground: root.ink
@@ -968,38 +987,38 @@ BarWidget {
 
               RowLayout {
                 Layout.fillWidth: true
-                spacing: Style.space(6)
+                spacing: Commons.Style.space(6)
 
                 Rectangle {
-                  Layout.preferredWidth: Style.space(7)
-                  Layout.preferredHeight: Style.space(7)
-                  radius: Style.space(7) / 2
+                  Layout.preferredWidth: Commons.Style.space(7)
+                  Layout.preferredHeight: Commons.Style.space(7)
+                  radius: Commons.Style.space(7) / 2
                   Layout.alignment: Qt.AlignVCenter
                   color: root.agentApproval ? root.accent
                     : ((!root.agentBusy && root.agentError !== "") ? Commons.Color.urgent
                       : (root.agentBusy ? root.accent : root.ink))
                   opacity: (root.agentBusy || root.agentApproval || root.agentError !== "") ? 1 : 0.25
-                  Behavior on opacity { NumberAnimation { duration: Style.duration(160) } }
+                  Behavior on opacity { NumberAnimation { duration: Commons.Style.duration(160) } }
                 }
 
                 SettingsText {
                   text: strings.t("status.agent")
-                  color: Util.alpha(root.ink, 0.55)
-                  font.pixelSize: Style.font.caption
+                  color: Commons.Util.alpha(root.ink, 0.55)
+                  font.pixelSize: Commons.Style.font.caption
                 }
 
                 SettingsText {
                   text: root.agentStatusText()
                   color: (!root.agentBusy && root.agentError !== "") ? Commons.Color.urgent : root.ink
                   opacity: (root.agentBusy || root.agentApproval || root.agentError !== "") ? 1 : 0.7
-                  font.pixelSize: Style.font.caption
+                  font.pixelSize: Commons.Style.font.caption
                   font.bold: root.agentBusy || root.agentApproval || root.agentError !== ""
                   Layout.fillWidth: true
                   elide: Text.ElideRight
                 }
               }
 
-              Item { Layout.preferredHeight: Style.space(2) }
+              Item { Layout.preferredHeight: Commons.Style.space(2) }
             }
           }
         }

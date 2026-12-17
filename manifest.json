@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "bjorn.oma-hud-control",
   "name": "Oma_HUD Control",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "bjorn",
   "license": "MIT",
   "description": "Settings panel for the floating Oma_HUD companion: name, presets, layer, size, opacity, glow, stats, sound, visibility and agent status",
