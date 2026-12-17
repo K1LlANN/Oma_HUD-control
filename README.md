@@ -17,6 +17,12 @@ clean sections (header with **Reset Defaults** and close button):
 - Companion & status: show companion, reset position, plus live agent status
   (working/idle, approval, error)
 
+## Screenshots
+
+| Top | Lower sections |
+|---|---|
+| ![Oma_HUD Control top](docs/panel-top.png) | ![Oma_HUD Control sections](docs/panel-sections.png) |
+
 ## Requirements
 
 - The **Oma_HUD companion** overlay plugin (`bjorn.oma-hud`) installed and enabled:
